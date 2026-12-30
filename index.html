@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Атлас структур — MineWiki</title>
+    <meta
+      name="description"
+      content="Полевой справочник по Minecraft 1.21.1 NeoForge. Где искать структуры, как победить боссов, создать заклинания и подобрать снаряжение."
+    />
+    <meta name="theme-color" content="#101416" />
+    <link rel="icon" href="assets/book.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="world.js" defer></script>
+    <script src="guides.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#places"
+          ><img src="assets/book.svg" width="38" height="38" alt="" />Mine<span
+            >Wiki</span
+          ></a
+        >
+        <nav id="nav" aria-label="Разделы"></nav>
+        <div class="actions" id="actions"></div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <div id="kicker"></div>
+        <h1 id="title"></h1>
+        <p id="subtitle"></p>
+        <form id="searchBox" role="search">
+          <input
+            id="q"
+            autocomplete="off"
+            placeholder="Поиск по всей вики…"
+            aria-label="Поиск по всей вики"
+          /><button type="button" id="clear" title="Очистить поиск" hidden>
+            ×</button
+          ><kbd>/</kbd>
+        </form>
+      </section>
+      <div id="extra"></div>
+      <div id="filters"></div>
+      <div id="meta"></div>
+      <section id="results" aria-label="Результаты"></section>
+      <div id="more"></div>
+    </main>
+    <footer class="wrap">
+      <span>MineWiki &nbsp;·&nbsp; Minecraft 1.21.1 / NeoForge</span
+      ><a href="#about/info">Источники и версии</a
+      ><a href="https://github.com/laines-it/minewiki">GitHub ↗</a>
+    </footer>
+    <dialog id="modal" aria-labelledby="modalName">
+      <div id="detail"></div>
+    </dialog>
+    <div class="notice" role="status" id="notice"></div>
+    <noscript
+      >Для поиска и отображения статей включите JavaScript в браузере.</noscript
+    >
+  </body>
+</html>

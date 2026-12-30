@@ -72,3 +72,28 @@ console.log(
   builds.length,
   "builds",
 );
+
+const plan = vm.runInNewContext(source("calc.js") + ";scrollPlan", {
+  rarity,
+  document: { addEventListener() {} },
+});
+for (const spell of w.spells) {
+  for (let level = 1; level <= spell.l; level++) {
+    const base = plan(spell, level, true),
+      ready = plan(spell, level, false);
+    assert(base.start >= 1 && base.start <= level);
+    assert(base.cost <= ready.cost);
+    for (const p of [base, ready]) {
+      assert.equal(p.inks.length, level - p.start + 1);
+      assert(
+        p.inks.every(
+          (t) => t >= Object.keys(rarity).indexOf(spell.r) && t <= 4,
+        ),
+      );
+    }
+  }
+}
+const sample = (id) => w.spells.find((s) => s.id === id);
+assert.equal(plan(sample("fireball"), 1, true).cost, 16);
+assert.equal(plan(sample("atomic_laser"), 2, true).cost, 512);
+assert.equal(plan(sample("atomic_laser"), 2, true).inks.length, 2);

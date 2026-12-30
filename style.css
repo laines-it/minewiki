@@ -1421,3 +1421,82 @@ details.drop {
 #powers small {
   overflow-wrap: anywhere;
 }
+
+.calcOpen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: fit-content;
+  background: #9de8c5;
+  color: #10231f;
+  padding: 14px 18px;
+  font-weight: 700;
+  border-radius: 12px;
+  margin: 12px 0 20px;
+  text-decoration: none;
+}
+.calcOpen:hover {
+  background: #ccffe1;
+}
+.calcbox {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  gap: 12px;
+}
+.calcbox select {
+  margin-top: 7px;
+  display: block;
+  font: inherit;
+  width: 100%;
+  background: #213331;
+  color: white;
+  padding: 11px 6px;
+  border: 1px solid #536e66;
+  border-radius: 9px;
+}
+.calcflags {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+  font-size: 14px;
+}
+.calcflags input {
+  accent-color: #8ce4c3;
+}
+.calcflags label {
+  cursor: pointer;
+}
+.calcrows small {
+  display: block;
+  line-height: 1.45;
+  margin-top: 5px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.plan {
+  padding-left: 24px;
+}
+.plan li {
+  padding: 9px 0 9px 5px;
+  line-height: 1.65;
+  border-bottom: 1px solid #34413f;
+}
+.plan li::marker {
+  font-weight: bold;
+  color: #8ce4c3;
+}
+
+.calcflags label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.calcflags input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+}

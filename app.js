@@ -850,6 +850,12 @@ function renderHeader() {
   const h = sections[sec];
   $("#title").textContent = h[1];
   $("#subtitle").textContent = h[2];
+  $("#calcEntry").innerHTML =
+    sec === "spells" || sec === "craft"
+      ? '<a class="calcOpen" href="#calc/fireball/1">Калькулятор заклинаний ' +
+        ic("right") +
+        "</a>"
+      : "";
   document.title = h[1] + " — MineWiki";
   $("#kicker").innerHTML = "<i></i>Minecraft 1.21.1 &nbsp;·&nbsp; NeoForge";
 }
@@ -1139,6 +1145,12 @@ function spellStats(s, l) {
 document.addEventListener("change", (e) => {
   if (e.target.id !== "spellLevel") return;
   const s = spells.find((x) => x.id === e.target.dataset.spell);
+  const btn = document.querySelector("#makeScroll");
+  if (btn) {
+    btn.href = "#calc/" + s.id + "/" + e.target.value;
+    btn.innerHTML =
+      "Рассчитать крафт · ур. " + e.target.value + " " + ic("right");
+  }
   document.querySelector("#powers").innerHTML = spellStats(s, +e.target.value);
 });
 function spellLevels(s) {
@@ -1247,7 +1259,14 @@ function spellDetail(s) {
   const info =
     intro(school + " · " + s.role, s.name, s.en + " · " + s.id) +
     para(s.desc) +
-    spellLevels(s);
+    spellLevels(s) +
+    (["loot", "item"].includes(s.special)
+      ? ""
+      : '<a id="makeScroll" class="calcOpen" href="#calc/' +
+        s.id +
+        '/1">Рассчитать крафт · ур. 1 ' +
+        ic("right") +
+        "</a>");
 
   if (s.special === "loot")
     return (
@@ -1366,7 +1385,7 @@ function spellDetail(s) {
     (s.l > 1
       ? h("5 · Как повысить уровень") +
         para(
-          "Соедините на волшебной наковальне два одинаковых свитка одного уровня. Для двух повышений подряд понадобятся четыре исходных свитка. Сначала проверьте, какой уровень дают более редкие чернила. Предел заклинания — " +
+          "Положите на волшебную наковальню свиток и один флакон чернил редкости следующего уровня. Сначала проверьте, какой уровень дают более редкие чернила. Предел заклинания — " +
             s.l +
             ".",
         ) +
@@ -1381,6 +1400,17 @@ function spellDetail(s) {
   );
 }
 const origins = {
+  "minecraft:raw_iron": "Добудьте железную руду каменной киркой или лучше.",
+  "minecraft:raw_gold":
+    "Золотая руда в бесплодных землях. Используйте железную кирку или лучше.",
+  "minecraft:raw_copper":
+    "Медная руда в карстовых пещерах. Используйте каменную кирку или лучше.",
+  "minecraft:sand": "Копайте лопатой на пляжах или в пустыне.",
+  "minecraft:sugar_cane":
+    "Собирайте у воды, оставляя нижний блок для отрастания.",
+  "minecraft:cobbled_deepslate":
+    "Добывайте глубинный сланец ниже нуля киркой без Шёлкового касания.",
+  "minecraft:coal": "Добывайте угольную руду в горах или пещерах.",
   "cataclysm:khopesh":
     "Возьмите кисть и расчистите подозрительный песок в Проклятой пирамиде.",
   "cataclysm:necklace_of_the_desert":
@@ -1984,19 +2014,21 @@ function show(x) {
   current = x;
   const o = x.o || {},
     n = o.art || o.g?.[2] || o.b?.[2];
-  const body = o.resource
-    ? resourceDetail(o.resource)
-    : x.key === "about/info"
-      ? about()
-      : o.g || o.b
-        ? longArticle(o)
-        : x.sec === "places"
-          ? placeDetail(o)
-          : x.sec === "spells"
-            ? spellDetail(o)
-            : x.sec === "mobs"
-              ? mobDetail(o)
-              : craftDetail(o);
+  const body = o.calc
+    ? calculator(o)
+    : o.resource
+      ? resourceDetail(o.resource)
+      : x.key === "about/info"
+        ? about()
+        : o.g || o.b
+          ? longArticle(o)
+          : x.sec === "places"
+            ? placeDetail(o)
+            : x.sec === "spells"
+              ? spellDetail(o)
+              : x.sec === "mobs"
+                ? mobDetail(o)
+                : craftDetail(o);
   $("#detail").innerHTML =
     '<div class="tools"><button class="back" data-back>' +
     ic("back") +
@@ -2019,9 +2051,15 @@ function show(x) {
 }
 function route() {
   const k = location.hash.slice(1) || "places",
-    x = k === "about/info" ? { key: k, name: "О вики" } : byKey.get(k);
+    x =
+      k === "about/info"
+        ? { key: k, name: "О вики" }
+        : calcRoute(k) || byKey.get(k);
   if (x) {
-    if (!sec) section(x.sec || (x.o?.resource ? "craft" : "places"));
+    if (!sec)
+      section(
+        x.sec || (x.o?.calc ? "spells" : x.o?.resource ? "craft" : "places"),
+      );
     if (history.state?.article === k) depth = history.state.depth;
     else {
       depth = 0;
@@ -2120,7 +2158,7 @@ document.addEventListener("click", async (e) => {
     !e.shiftKey
   ) {
     const k = el.hash.slice(1);
-    if (byKey.has(k) || k === "about/info") {
+    if (calcRoute(k) || byKey.has(k) || k === "about/info") {
       e.preventDefault();
       if (k === current?.key) return;
       depth++;

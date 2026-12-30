@@ -1444,7 +1444,8 @@ details.drop {
   grid-template-columns: minmax(0, 1fr) 92px;
   gap: 12px;
 }
-.calcbox select {
+.calcbox select,
+#pickSpell {
   margin-top: 7px;
   display: block;
   font: inherit;
@@ -1499,4 +1500,81 @@ details.drop {
   flex-shrink: 0;
   margin: 0;
   padding: 0;
+}
+
+#pickSpell {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: space-between;
+  gap: 6px;
+  padding-inline: 12px;
+}
+#pickSpell svg {
+  flex-shrink: 0;
+}
+#pickerPanel,
+.chosenSpell {
+  background: #172326;
+  border: 1px solid #35464a;
+  padding: 12px;
+  border-radius: 12px;
+  margin-top: 12px;
+}
+#pickerPanel:not([hidden]) + .chosenSpell {
+  display: none;
+}
+#spellQuery {
+  width: 100%;
+  padding: 12px;
+  color: white;
+  background: #10171a;
+  border-radius: 8px;
+  border: 1px solid #54766a;
+  font: inherit;
+}
+#spellChoices {
+  max-height: min(42dvh, 410px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#spellChoices button {
+  display: block;
+  width: 100%;
+  padding: 13px 10px;
+  background: transparent;
+  text-align: left;
+  border-bottom: 1px solid #34413f;
+  color: white;
+  font: inherit;
+}
+#spellChoices button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: #243a37;
+  border-radius: 8px;
+  outline-offset: -2px;
+}
+#spellChoices strong {
+  display: block;
+  margin-bottom: 6px;
+}
+.spellmeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  font-size: 13px;
+  color: #c1ced0;
+}
+.spellmeta b {
+  border-radius: 8px;
+  color: var(--role);
+  background: color-mix(in srgb, var(--role) 12%, transparent);
+  padding: 4px 9px;
+}
+.spelltext {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e3e8eb;
+  margin-top: 6px;
 }

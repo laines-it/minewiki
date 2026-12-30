@@ -45,9 +45,6 @@ function calculator({ s, l, flags }) {
   const brew = !flags.includes("g"),
     tools = !flags.includes("k"),
     learn = !flags.includes("u");
-  const opts = spells
-    .slice()
-    .sort((a, b) => a.name.localeCompare(b.name, "ru"));
   const option = (value, text, selected) =>
     '<option value="' +
     value +
@@ -65,13 +62,18 @@ function calculator({ s, l, flags }) {
     label +
     "</label>";
   let head =
-    '<div class="over">Мастерская · 1 свиток</div><h2>Калькулятор заклинаний</h2><div class="calcbox"><label>Заклинание<select id="pickSpell">' +
-    opts.map((x) => option(x.id, x.name, s.id === x.id)).join("") +
-    '</select></label><label>Уровень<select id="pickLevel">' +
+    '<div class="over">Мастерская · 1 свиток</div><h2>Калькулятор заклинаний</h2><div class="calcbox"><div>Заклинание<button type="button" id="pickSpell" aria-expanded="false" aria-controls="pickerPanel" value="' +
+    s.id +
+    '">' +
+    esc(s.name) +
+    ic("down") +
+    '</button></div><label>Уровень<select id="pickLevel">' +
     Array.from({ length: s.l }, (_, i) =>
       option(i + 1, i + 1, l === i + 1),
     ).join("") +
-    "</select></label></div>";
+    '</select></label></div><div id="pickerPanel" hidden><input type="search" id="spellQuery" placeholder="Название, школа или роль" aria-label="Поиск заклинания"><div id="spellChoices"></div></div><div class="chosenSpell">' +
+    spellBrief(s) +
+    "</div>";
   if (["item", "loot"].includes(s.special))
     return (
       head +
@@ -406,4 +408,113 @@ document.addEventListener("change", (e) => {
   document
     .getElementById(e.target.id || "pickLevel")
     ?.focus({ preventScroll: true });
+});
+const roleColors = {
+  Мобильность: "#68e0ea",
+  "Дальний бой": "#ffbe74",
+  Усиление: "#ffe580",
+  Контроль: "#c5a1ff",
+  Призыв: "#f6a7df",
+  "Ближний бой": "#ff9084",
+  Утилита: "#c4cdd4",
+  "По площади": "#ff9787",
+  Защита: "#88bcff",
+  Лечение: "#77ecaa",
+};
+function spellBrief(x) {
+  return (
+    '<span class="spellmeta"><span>Школа · ' +
+    esc(schools[x.s][0]) +
+    '</span><b style="--role:' +
+    roleColors[x.role] +
+    '">' +
+    esc(x.role) +
+    '</b></span><span class="spelltext">' +
+    esc(x.desc) +
+    "</span>"
+  );
+}
+function pickerRows() {
+  const field = document.querySelector("#spellQuery"),
+    q = field.value.trim().toLowerCase().replaceAll("ё", "е");
+  const rows = spells
+    .filter((x) =>
+      [x.name, x.en, x.role, schools[x.s][0]]
+        .join(" ")
+        .toLowerCase()
+        .replaceAll("ё", "е")
+        .includes(q),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  document.querySelector("#spellChoices").innerHTML =
+    rows
+      .map(
+        (x) =>
+          '<button type="button" data-choice="' +
+          x.id +
+          '" aria-pressed="' +
+          (x.id === document.querySelector("#pickSpell").value) +
+          '"><strong>' +
+          esc(x.name) +
+          "</strong>" +
+          spellBrief(x) +
+          "</button>",
+      )
+      .join("") || "<p>Нет совпадений</p>";
+  document.querySelector("#spellChoices").scrollTop = 0;
+}
+document.addEventListener("input", (e) => {
+  if (e.target.id === "spellQuery") pickerRows();
+});
+document.addEventListener("click", (e) => {
+  const trigger = e.target.closest("#pickSpell"),
+    choice = e.target.closest("[data-choice]");
+  if (trigger) {
+    const panel = document.querySelector("#pickerPanel");
+    panel.hidden = !panel.hidden;
+    trigger.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) {
+      pickerRows();
+      document.querySelector("#spellQuery").focus();
+    }
+  } else if (choice) {
+    const button = document.querySelector("#pickSpell");
+    if (button.value === choice.dataset.choice) {
+      button.click();
+      button.focus();
+      return;
+    }
+    button.value = choice.dataset.choice;
+    button.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+});
+document.addEventListener("keydown", (e) => {
+  const panel = document.querySelector("#pickerPanel:not([hidden])");
+  if (!panel) return;
+  const btn = document.querySelector("#pickSpell");
+  if (e.key === "Escape") {
+    e.preventDefault();
+    btn.click();
+    btn.focus();
+    return;
+  }
+  if (!panel.contains(e.target)) return;
+  const current = e.target.closest("[data-choice]");
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    (current
+      ? current.nextElementSibling
+      : panel.querySelector("button")
+    )?.focus();
+  }
+  if (e.key === "ArrowUp") {
+    e.preventDefault();
+    (
+      current?.previousElementSibling || document.querySelector("#spellQuery")
+    ).focus();
+  }
+  if (e.key === "Enter" && !current) {
+    e.preventDefault();
+    panel.querySelector("button")?.click();
+  }
 });

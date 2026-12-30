@@ -1270,3 +1270,154 @@ details.drop {
     font-size: 11px;
   }
 }
+.sprite {
+  display: inline-block;
+  width: var(--size, 28px);
+  height: var(--size, 28px);
+  background-image: url(assets/icons.png);
+  background-size: 3200% auto;
+  background-position: calc(-1 * var(--ix) * var(--size, 28px))
+    calc(-1 * var(--iy) * var(--size, 28px));
+  image-rendering: pixelated;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.cardbody > .sprite {
+  --size: 44px;
+  margin: 6px 0 12px;
+}
+.article > .sprite {
+  --size: 56px;
+  float: right;
+  margin: 0 0 14px 14px;
+}
+.mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  background: #111719;
+  border-radius: 6px;
+  margin: 2px;
+  font-size: 12px;
+}
+.mini .sprite {
+  --size: 24px;
+}
+.card:has(.mini) .open:after {
+  z-index: 0;
+}
+.mini {
+  position: relative;
+  z-index: 1;
+}
+.loot .sprite {
+  margin-right: 9px;
+}
+.supplies {
+  display: grid;
+  gap: 7px;
+}
+.supply {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  background: #212a2c;
+  border: 1px solid #354044;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.supply:hover {
+  border-color: var(--green);
+}
+.supply span:not(.sprite) {
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.supply small {
+  display: block;
+}
+.supply b {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--green);
+}
+.supply svg {
+  color: #a7bbbb;
+  width: 16px;
+}
+.supply .sprite {
+  --size: 32px;
+}
+.pill:has(.sprite) {
+  padding: 6px;
+  background: #131819;
+}
+.pill:hover {
+  border-color: var(--green);
+}
+.article h3 {
+  clear: both;
+}
+
+.levelbar,
+.scale {
+  background: #15232c;
+  border: 1px solid #354952;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 16px 0;
+  color: #e1eee9;
+}
+.levelbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.levelbar select {
+  background: #233941;
+  color: white;
+  border: 1px solid #57767c;
+  border-radius: 7px;
+  padding: 8px;
+  font: inherit;
+}
+.scale summary {
+  color: #8ce4c3;
+  cursor: pointer;
+}
+.scale div {
+  overflow: auto;
+}
+.scale table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 12px;
+}
+.scale th,
+.scale td {
+  text-align: center;
+  padding: 8px;
+  border-bottom: 1px solid #354952;
+  font-variant-numeric: tabular-nums;
+}
+.scale li {
+  margin: 10px 0;
+  line-height: 1.55;
+}
+.scale th {
+  font-size: 13px;
+}
+.mini {
+  position: relative;
+  z-index: 2;
+}
+#powers .stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+}
+#powers small {
+  overflow-wrap: anywhere;
+}
